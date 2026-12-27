@@ -15,39 +15,93 @@ const progressBar = document.getElementById("progress");
 
 const quizQuestions = [
   {
-    question: "what is the capital of France?",
+    question: "What is the capital of France?",
     answers: [
-      { text: "london", correct: false },
-      { text: "berlin", correct: false },
-      { text: "paris", correct: true },
-      { text: "marid", correct: false },
+      { text: "London", correct: false },
+      { text: "Berlin", correct: false },
+      { text: "Paris", correct: true },
+      { text: "Madrid", correct: false },
     ],
   },
   {
-    question: "what is the capital of France?",
+    question: "Which planet is known as the Red Planet?",
     answers: [
-      { text: "london", correct: false },
-      { text: "berlin", correct: false },
-      { text: "paris", correct: true },
-      { text: "marid", correct: false },
+      { text: "Venus", correct: false },
+      { text: "Mars", correct: true },
+      { text: "Jupiter", correct: false },
+      { text: "Mercury", correct: false },
     ],
   },
   {
-    question: "what is the capital of France?",
+    question: "What is the largest ocean on Earth?",
     answers: [
-      { text: "london", correct: false },
-      { text: "berlin", correct: false },
-      { text: "paris", correct: true },
-      { text: "marid", correct: false },
+      { text: "Atlantic Ocean", correct: false },
+      { text: "Indian Ocean", correct: false },
+      { text: "Arctic Ocean", correct: false },
+      { text: "Pacific Ocean", correct: true },
     ],
   },
   {
-    question: "what is the capital of France?",
+    question: "How many continents are there?",
     answers: [
-      { text: "london", correct: false },
-      { text: "berlin", correct: false },
-      { text: "paris", correct: true },
-      { text: "marid", correct: false },
+      { text: "5", correct: false },
+      { text: "6", correct: false },
+      { text: "7", correct: true },
+      { text: "8", correct: false },
+    ],
+  },
+  {
+    question: "What gas do plants absorb from the atmosphere?",
+    answers: [
+      { text: "Oxygen", correct: false },
+      { text: "Carbon dioxide", correct: true },
+      { text: "Nitrogen", correct: false },
+      { text: "Hydrogen", correct: false },
+    ],
+  },
+  {
+    question: "Who wrote Romeo and Juliet?",
+    answers: [
+      { text: "Charles Dickens", correct: false },
+      { text: "William Shakespeare", correct: true },
+      { text: "Jane Austen", correct: false },
+      { text: "Mark Twain", correct: false },
+    ],
+  },
+  {
+    question: "Which language runs in a web browser?",
+    answers: [
+      { text: "Java", correct: false },
+      { text: "C", correct: false },
+      { text: "JavaScript", correct: true },
+      { text: "Python", correct: false },
+    ],
+  },
+  {
+    question: "What is the smallest prime number?",
+    answers: [
+      { text: "0", correct: false },
+      { text: "1", correct: false },
+      { text: "2", correct: true },
+      { text: "3", correct: false },
+    ],
+  },
+  {
+    question: "Which country has the city of Tokyo?",
+    answers: [
+      { text: "China", correct: false },
+      { text: "South Korea", correct: false },
+      { text: "Japan", correct: true },
+      { text: "Thailand", correct: false },
+    ],
+  },
+  {
+    question: "What is H2O commonly known as?",
+    answers: [
+      { text: "Salt", correct: false },
+      { text: "Water", correct: true },
+      { text: "Hydrogen", correct: false },
+      { text: "Oxygen", correct: false },
     ],
   },
 ];
@@ -63,8 +117,10 @@ restartButton.addEventListener("click", restartQuiz);
 
 function startQuiz() {
   currentQuestionIndex = 0;
+  score = 0;
   scoreSpan.textContent = 0;
   startScreen.classList.remove("active");
+  resultScreen.classList.remove("active");
   quizScreen.classList.add("active");
   showQuestion();
 }
@@ -87,9 +143,58 @@ function showQuestion() {
     button.classList.add("answer-btn");
 
     button.dataset.correct = answer.correct;
+
+    button.addEventListener("click", selectAnswer);
+    answersContainer.appendChild(button);
   });
+}
+function selectAnswer(event) {
+  if (answersDisabled) return;
+  answersDisabled = true;
+  const selectedButton = event.target;
+  const isCorrect = selectedButton.dataset.correct === "true";
+
+  Array.from(answersContainer.children).forEach((button) => {
+    if (button.dataset.correct === "true") {
+      button.classList.add("correct");
+    } else if (button === selectedButton) {
+      button.classList.add("incorrect");
+    }
+  });
+
+  if (isCorrect) {
+    score++;
+    scoreSpan.textContent = score;
+  }
+
+  setTimeout(() => {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < quizQuestions.length) {
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }, 1000);
+}
+function showResult() {
+  quizScreen.classList.remove("active");
+  resultScreen.classList.add("active");
+  progressBar.style.width = "100%";
+  finalScoreSpan.textContent = score;
+
+  const percentage = (score / quizQuestions.length) * 100;
+  if (percentage >= 80) {
+    resultMessage.textContent = "Excellent work!";
+  } else if (percentage >= 50) {
+    resultMessage.textContent = "Good job!";
+  } else if (percentage >= 30) {
+    resultMessage.textContent = "You can do better!";
+  } else {
+    resultMessage.textContent = "Better luck next time!";
+  }
 }
 
 function restartQuiz() {
-  console.log("quiz restarted");
+  resultScreen.classList.remove("active");
+  startQuiz();
 }
